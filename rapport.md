@@ -72,7 +72,7 @@ Sur les graphes Queen, DSATUR gagne entre 7.7 % et 17.6 % sur LF. Sur les graphe
 
 #### 2a) Les temps observés sont-ils cohérents avec les complexités théoriques attendues ($O(n+m)$ pour LF, $O(n^2)$ pour DSATUR) ?
 
-Oui. À densité fixée, $m = D \cdot n(n-1)/2$ est proportionnel à $n^2$, donc les deux complexités croissent de la même façon avec $n$. Pour les vérifier, on divise le temps par le terme dominant. Si la complexité est la bonne, le résultat doit rester à peu près constant.
+Oui. À densité fixée, $m = D \cdot n(n-1)/2$ est proportionnel à $n^2$, donc les deux complexités croissent de la même façon avec $n$. Pour les vérifier, on divise le temps mesuré par l'expression de la complexité attendue ($n+m$ pour LF, $n^2$ pour DSATUR). Si la complexité est la bonne, le résultat doit rester à peu près constant.
 
 | Instance | $t_{LF}/(n+m)$ [ns] | $t_{DSATUR}/n^2$ [ns] | $t_{DSATUR}/t_{LF}$ |
 |---|--:|--:|--:|
@@ -92,11 +92,11 @@ Oui. À densité fixée, $m = D \cdot n(n-1)/2$ est proportionnel à $n^2$, donc
 | R8000_5 | 4.33 | 2.59 | 2.4 |
 | R8000_9 | 2.63 | 3.12 | 2.6 |
 
-Pour LF, $t/(n+m)$ reste entre 1.4 et 5.5 ns (hors R1000_1, voir plus bas) alors que $n+m$ varie d'un facteur 2000. Ces variations s'expliquent probablement par des effets de cache : les petits graphes tiennent sans doute entièrement en mémoire cache, et les listes d'adjacence des graphes denses se parcourent de façon plus séquentielle.
+Pour LF, $t/(n+m)$ reste entre 1.4 et 5.5 ns (hors R1000_1, voir plus bas) alors que $n+m$ varie d'un facteur 2000. Ces écarts restent limités (un facteur 4 au plus) : ils sont probablement dus à la machine (vitesse d'accès à la mémoire) plutôt qu'à l'algorithme.
 
 Pour DSATUR, $t/n^2$ est presque constant à densité donnée (environ 1.1 ns à D = 0.1, 2.3 ns à D = 0.5 et 0.9). Seul R8000_9 est plus lent que prévu. Ce n'est pas dû à la seule taille de la matrice, puisque R8000_1 et R8000_5 utilisent la même. Une explication possible est le nombre de couleurs beaucoup plus élevé (4877), qui rend plus longue la recherche de la plus petite couleur libre. À $n$ fixé, quand $m$ est multiplié par 9, le temps de LF est multiplié par environ 4.4 et celui de DSATUR par seulement 2 à 2.6: une bonne partie du travail de DSATUR coûte $n^2$ quel que soit le nombre d'arêtes.
 
-Deux mesures de LF sont anormalement hautes (R1000_1 et Flat1000_50). Ce sont les premières grandes instances traitées après des petites, donc l'écart vient sans doute de la JVM (compilation JIT, ramasse-miettes) et pas de l'algorithme.
+Deux mesures de LF sont anormalement hautes (R1000_1 et Flat1000_50). Ce sont les premières grandes instances traitées après des petites, donc l'écart vient peut-être de la machine virtuelle Java, malgré les exécutions d'échauffement, et pas de l'algorithme.
 
 #### 2b) Le gain de DSATUR en nombre de couleurs justifie-t-il son surcoût en temps ?
 
