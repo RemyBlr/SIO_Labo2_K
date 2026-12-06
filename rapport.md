@@ -52,7 +52,7 @@ Non. DSATUR utilise moins de couleurs que LF sur 19 des 23 instances, mais il en
 
 #### 1b) Peut-on établir un lien entre certaines caractéristiques des graphes (taille, degré maximal, densité, ...) et les performances des deux heuristiques ?
 
-Oui, surtout avec la densité. Sur les graphes aléatoires, le gain de DSATUR baisse quand la densité monte:
+Oui, surtout avec la densité. Sur les graphes R, le gain de DSATUR baisse quand la densité monte:
 
 | n | Gain D = 0.1 | Gain D = 0.5 | Gain D = 0.9 |
 |--:|--:|--:|--:|
@@ -66,7 +66,7 @@ Dans un graphe peu dense, une couleur peut être donnée à beaucoup de sommets 
 
 La taille joue surtout à faible densité: à D = 0.1, le gain passe de 9 % pour $n = 500$ à environ 25 % pour $n \geq 4000$. Le degré maximal n'apporte rien de plus, car il grandit avec $n$ et $D$. Pour LF, c'est plutôt l'écart entre les degrés qui compte: sur les graphes Flat, tous les degrés sont proches (entre 455 et 532) et le tri par degré ne sert presque à rien.
 
-Sur les graphes Queen, les $k$ cases d'une même ligne de l'échiquier $k \times k$ sont toutes reliées entre elles, puisque deux reines sur une même ligne s'attaquent. Elles doivent donc avoir des couleurs différentes, d'où $\chi \geq k$. DSATUR gagne entre 7.7 % et 17.6 % sur LF et se rapproche de cette borne (12 couleurs pour une borne de 8 sur Queen08_08). Les graphes Flat sont construits pour piéger les heuristiques gloutonnes: les deux méthodes utilisent plus du double de l'optimum sur Flat1000_50 et DSATUR ne gagne que 6 à 7 %.
+Sur les graphes Queen, DSATUR gagne entre 7.7 % et 17.6 % sur LF. Sur les graphes Flat, où les degrés presque identiques ne donnent aucune information utile à LF, DSATUR ne gagne pourtant que 6 à 7 %.
 
 ### Question 2: Temps d'exécution
 
@@ -92,20 +92,20 @@ Oui. À densité fixée, $m = D \cdot n(n-1)/2$ est proportionnel à $n^2$, donc
 | R8000_5 | 4.33 | 2.59 | 2.4 |
 | R8000_9 | 2.63 | 3.12 | 2.6 |
 
-Pour LF, $t/(n+m)$ reste entre 1.4 et 5.5 ns (hors R1000_1, voir plus bas) alors que $n+m$ varie d'un facteur 2000. Les variations viennent du cache: les petits graphes tiennent entièrement dedans et les graphes denses se parcourent de façon plus séquentielle.
+Pour LF, $t/(n+m)$ reste entre 1.4 et 5.5 ns (hors R1000_1, voir plus bas) alors que $n+m$ varie d'un facteur 2000. Ces variations s'expliquent probablement par des effets de cache : les petits graphes tiennent sans doute entièrement en mémoire cache, et les listes d'adjacence des graphes denses se parcourent de façon plus séquentielle.
 
-Pour DSATUR, $t/n^2$ est presque constant à densité donnée (environ 1.1 ns à D = 0.1, 2.3 ns à D = 0.5 et 0.9). Seul R8000_9 est plus lent que prévu, parce que la matrice de 64 Mo ne tient plus dans le cache. À $n$ fixé, quand $m$ est multiplié par 9, le temps de LF est multiplié par environ 4.4 et celui de DSATUR par seulement 2 à 2.6: une bonne partie du travail de DSATUR coûte $n^2$ quel que soit le nombre d'arêtes.
+Pour DSATUR, $t/n^2$ est presque constant à densité donnée (environ 1.1 ns à D = 0.1, 2.3 ns à D = 0.5 et 0.9). Seul R8000_9 est plus lent que prévu. Ce n'est pas dû à la seule taille de la matrice, puisque R8000_1 et R8000_5 utilisent la même. Une explication possible est le nombre de couleurs beaucoup plus élevé (4877), qui rend plus longue la recherche de la plus petite couleur libre. À $n$ fixé, quand $m$ est multiplié par 9, le temps de LF est multiplié par environ 4.4 et celui de DSATUR par seulement 2 à 2.6: une bonne partie du travail de DSATUR coûte $n^2$ quel que soit le nombre d'arêtes.
 
 Deux mesures de LF sont anormalement hautes (R1000_1 et Flat1000_50). Ce sont les premières grandes instances traitées après des petites, donc l'écart vient sans doute de la JVM (compilation JIT, ramasse-miettes) et pas de l'algorithme.
 
 #### 2b) Le gain de DSATUR en nombre de couleurs justifie-t-il son surcoût en temps ?
 
-Oui, sauf pour les graphes très denses. Sur nos instances, DSATUR est environ 2 à 5 fois plus lent que LF sur les grands graphes (jusqu'à environ 9 fois sur les petits), mais le pire cas reste autour de 0.2 s (R8000_9). Sur R8000_1, 59 ms de plus permettent d'économiser 110 couleurs, ce qui en vaut clairement la peine. Sur R8000_9 par contre, DSATUR met 124 ms de plus pour utiliser 35 couleurs de plus. La vraie limite est la mémoire: la matrice $n \times n$ prend 64 Mo pour $n = 8000$, mais environ 10 Go pour $n = 10^5$.
+Oui, sauf pour les graphes très denses. Sur nos instances, DSATUR est environ 2 à 5 fois plus lent que LF sur les grands graphes (jusqu'à environ 9 fois sur les petits), mais le pire cas reste autour de 0.2 s (R8000_9). Sur R8000_1, 59 ms de plus permettent d'économiser 110 couleurs, ce qui en vaut clairement la peine. Sur R8000_9 par contre, DSATUR met 124 ms de plus pour utiliser 35 couleurs de plus. La principale limite de notre implémentation est la taille de la matrice $n \times n$ : elle compte $n^2$ cases, soit $6.4 \cdot 10^7$ pour $n = 8000$, mais $10^{10}$ pour $n = 10^5$, environ 150 fois plus.
 
 #### 2c) Pouvez-vous identifier des contextes où vous recommanderiez l'une ou l'autre heuristique ?
 
-Oui. On prendrait DSATUR quand chaque couleur a un coût réel (créneaux d'examens, fréquences radio, allocation de registres) et que le graphe reste de taille modérée, jusqu'à environ $10^4$ sommets avec notre implémentation. On prendrait LF pour les très grands graphes, pour les graphes très denses, ou quand il faut recalculer une coloration très souvent. Sur des graphes de taille moyenne, on peut aussi lancer les deux et garder la meilleure coloration. Une version de DSATUR avec une file de priorité, en $O((n+m)\log n)$, éviterait la matrice $n \times n$ et rendrait DSATUR utilisable sur de grands graphes creux.
+Oui. On prendrait DSATUR quand chaque couleur a un coût réel (créneaux d'examens, fréquences radio, allocation de registres) et que le graphe reste de taille modérée, comme nos instances (jusqu'à 8000 sommets), puisque la matrice compte $n^2$ cases. On prendrait LF pour les très grands graphes, pour les graphes très denses, ou quand il faut recalculer une coloration très souvent. Sur des graphes de taille moyenne, on peut aussi lancer les deux et garder la meilleure coloration. Une version de DSATUR avec une file de priorité, en $O((n+m)\log n)$, éviterait la matrice $n \times n$ et rendrait DSATUR utilisable sur de grands graphes creux.
 
 ## Conclusion
 
-DSATUR fait mieux que LF sur 19 instances sur 23, avec 9 % de couleurs en moins en moyenne. Son avance est la plus grande sur les graphes grands et peu denses et disparaît à densité 0.9. Les temps mesurés sont cohérents avec $O(n+m)$ pour LF et $O(n^2)$ pour DSATUR, qui reste 2 à 5 fois plus lent sur les grands graphes (jusqu'à environ 9 fois sur les petits). DSATUR est le bon choix quand la qualité compte et que le graphe n'est pas trop grand, LF quand la taille ou la mémoire posent problème.
+DSATUR fait mieux que LF sur 19 instances sur 23, avec 9 % de couleurs en moins en moyenne. Son avance est la plus grande sur les graphes grands et peu denses et disparaît à densité 0.9. Les temps mesurés sont cohérents avec $O(n+m)$ pour LF et $O(n^2)$ pour DSATUR, qui reste 2 à 5 fois plus lent sur les grands graphes (jusqu'à environ 9 fois sur les petits). DSATUR est le bon choix quand la qualité compte et que le graphe n'est pas trop grand, LF quand le graphe est trop grand pour une matrice de $n^2$ cases.
