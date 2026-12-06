@@ -104,7 +104,7 @@ Oui, sauf pour les graphes très denses. Sur nos instances, DSATUR est environ 2
 
 #### 2c) Pouvez-vous identifier des contextes où vous recommanderiez l'une ou l'autre heuristique ?
 
-Oui. On prendrait DSATUR quand chaque couleur a un coût réel (créneaux d'examens, fréquences radio, allocation de registres) et que le graphe reste de taille modérée, comme nos instances (jusqu'à 8000 sommets), puisque la matrice compte $n^2$ cases. On prendrait LF pour les très grands graphes, pour les graphes très denses, ou quand il faut recalculer une coloration très souvent. Sur des graphes de taille moyenne, on peut aussi lancer les deux et garder la meilleure coloration. Une version de DSATUR avec une file de priorité, en $O((n+m)\log n)$, éviterait la matrice $n \times n$ et rendrait DSATUR utilisable sur de grands graphes creux.
+Oui. On prendrait DSATUR quand chaque couleur a un coût réel (exemple : créneaux d'examens) et que le graphe reste de taille modérée, comme nos instances (jusqu'à 8000 sommets), puisque la matrice compte $n^2$ cases. On prendrait LF pour les très grands graphes, pour les graphes très denses, ou quand il faut recalculer une coloration très souvent. Sur des graphes de taille moyenne, on peut aussi lancer les deux et garder la meilleure coloration.
 
 ## Conclusion
 
